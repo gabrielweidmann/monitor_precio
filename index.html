@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tablero de Comando — BOLSACER / FCEco UNER</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f4f0;
+    --surface: #ffffff;
+    --surface2: #f0ede6;
+    --border: #d8d4c8;
+    --accent: #6b5c2e;
+    --accent-light: #8a7540;
+    --gold: #8a7540;
+    --gold-light: #6b5c2e;
+    --wheat: #c9a84c;
+    --green: #3a7d44;
+    --blue: #2563a8;
+    --orange: #c45e1a;
+    --red: #b53c2f;
+    --text: #1e1b14;
+    --text-muted: #5a5340;
+    --text-dim: #8a8270;
+    --trigo: #c9a84c;
+    --maiz: #c45e1a;
+    --soja: #3a7d44;
+    --arroz: #2563a8;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'IBM Plex Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ─── HEADER ─── */
+  header {
+    background: var(--surface);
+    border-bottom: 2px solid var(--gold);
+    padding: 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .header-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 16px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .logo-block { display: flex; align-items: center; gap: 16px; }
+  .logo-icon {
+    width: 44px; height: 44px;
+    background: var(--gold);
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+  }
+
+  .logo-text h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--gold-light);
+    letter-spacing: 0.3px;
+  }
+
+  .logo-text p {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: 'IBM Plex Mono', monospace;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .header-meta {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+    text-align: right;
+  }
+
+  .header-meta span {
+    display: block;
+    color: var(--gold);
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 32px;
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+  }
+
+  .nav-btn {
+    padding: 12px 20px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+
+  .nav-btn:hover { color: var(--text); border-bottom-color: var(--border); }
+  .nav-btn.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+  /* ─── MAIN ─── */
+  main {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 32px;
+  }
+
+  /* ─── SECTIONS ─── */
+  .section {
+    display: none;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .section.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── SECTION HEADER ─── */
+  .section-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 28px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.1;
+  }
+
+  .section-title span {
+    display: block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--gold);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 4px;
+    font-weight: 400;
+  }
+
+  .section-note {
+    font-size: 12px;
+    color: var(--text-dim);
+    font-family: 'IBM Plex Mono', monospace;
+    text-align: right;
+  }
+
+  /* ─── KPI CARDS ─── */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+
+  .kpi-card.trigo::before { background: var(--trigo); }
+  .kpi-card.maiz::before { background: var(--maiz); }
+  .kpi-card.soja::before { background: var(--soja); }
+  .kpi-card.arroz::before { background: var(--arroz); }
+  .kpi-card.soja2::before { background: #a371f7; }
+
+  .kpi-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--text-dim);
+    margin-bottom: 8px;
+  }
+
+  .kpi-value {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .kpi-change {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .kpi-change.up { color: var(--green); }
+  .kpi-change.down { color: var(--red); }
+  .kpi-change.neutral { color: var(--text-muted); }
+
+  .kpi-sub {
+    font-size: 10px;
+    color: var(--text-dim);
+    margin-top: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  /* ─── CHART CONTAINERS ─── */
+  .chart-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 24px;
+  }
+
+  .chart-grid-full {
+    margin-bottom: 24px;
+  }
+
+  .chart-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px;
+  }
+
+  .chart-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+
+  .chart-subtitle {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 20px;
+  }
+
+  .chart-wrap {
+    position: relative;
+    height: 260px;
+  }
+
+  .chart-wrap-tall {
+    position: relative;
+    height: 300px;
+  }
+
+  /* ─── LEGEND ─── */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .legend-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* ─── RESUMEN / SUMMARY SECTION ─── */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 28px;
+  }
+
+  .summary-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px;
+  }
+
+  .summary-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    color: var(--gold-light);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .summary-card p {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.7;
+    margin-bottom: 10px;
+  }
+
+  .trend-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+
+  .trend-row:last-child { border-bottom: none; }
+  .trend-label { color: var(--text-muted); }
+  .trend-val { font-family: 'IBM Plex Mono', monospace; font-weight: 600; }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .badge.up { background: rgba(58,125,68,0.12); color: var(--green); }
+  .badge.down { background: rgba(181,60,47,0.12); color: var(--red); }
+  .badge.neutral { background: rgba(90,83,64,0.1); color: var(--text-muted); }
+
+  .alert-box {
+    background: rgba(212,168,67,0.08);
+    border: 1px solid rgba(212,168,67,0.3);
+    border-left: 4px solid var(--gold);
+    border-radius: 6px;
+    padding: 14px 18px;
+    margin-top: 16px;
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  .alert-box strong { color: var(--gold-light); }
+
+  /* ─── COMMODITY FILTER ─── */
+  .filter-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .filter-btn {
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: none;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+
+  .filter-btn:hover { border-color: var(--text-muted); color: var(--text); }
+  .filter-btn.active-trigo { border-color: var(--trigo); color: var(--trigo); background: rgba(201,168,76,0.1); }
+  .filter-btn.active-maiz { border-color: var(--maiz); color: var(--maiz); background: rgba(196,94,26,0.1); }
+  .filter-btn.active-soja { border-color: var(--soja); color: var(--soja); background: rgba(58,125,68,0.1); }
+  .filter-btn.active-arroz { border-color: var(--arroz); color: var(--arroz); background: rgba(37,99,168,0.1); }
+  .filter-btn.active-all { border-color: var(--gold); color: var(--gold); background: rgba(138,117,64,0.1); }
+
+  /* ─── INTERPRETIVE TEXT ─── */
+  .interp-block {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin-top: 20px;
+  }
+
+  .interp-block h4 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--gold);
+    margin-bottom: 10px;
+  }
+
+  .interp-block p {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.7;
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 900px) {
+    .chart-grid-2 { grid-template-columns: 1fr; }
+    .summary-grid { grid-template-columns: 1fr; }
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    main { padding: 16px; }
+    .header-inner { padding: 12px 16px; }
+    .section-title { font-size: 22px; }
+  }
+
+  /* ─── FOOTER ─── */
+  footer {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 24px 32px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--text-dim);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo-block">
+      <div class="logo-icon">🌾</div>
+      <div class="logo-text">
+        <h1>Monitor de Precios e Insumo-Producto</h1>
+        <p>Bolsa de Cereales de Entre Ríos · FCEco UNER</p>
+      </div>
+    </div>
+    <div class="header-meta">
+      <span id="last-period-header">—</span>
+      Último período disponible
+    </div>
+  </div>
+</header>
+
+<nav>
+  <div class="nav-inner">
+    <button class="nav-btn active" onclick="showSection('resumen', this)">01 · Resumen</button>
+    <button class="nav-btn" onclick="showSection('pizarra', this)">02 · Precios Pizarra</button>
+    <button class="nav-btn" onclick="showSection('costos', this)">03 · Costos en USD/ha</button>
+    <button class="nav-btn" onclick="showSection('rindes', this)">04 · Rinde de Indiferencia</button>
+    <button class="nav-btn" onclick="showSection('rip', this)">05 · Relación Insumo-Producto</button>
+  </div>
+</nav>
+
+<main>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- 01 RESUMEN                                     -->
+  <!-- ══════════════════════════════════════════════ -->
+  <div id="section-resumen" class="section active">
+    <div class="section-header">
+      <div class="section-title">
+        <span>01 · Situación General</span>
+        Dashboard de Indicadores
+      </div>
+      <div class="section-note" id="resumen-fecha">—</div>
+    </div>
+
+    <!-- PRECIOS PIZARRA -->
+    <div style="margin-bottom:8px;">
+      <div class="chart-title" style="font-size:10px; letter-spacing:1.2px; margin-bottom:10px;">PRECIOS PIZARRA ($/tn)</div>
+      <div class="kpi-grid" id="kpi-r-pizarra"></div>
+    </div>
+
+    <!-- COSTOS USD/HA -->
+    <div style="margin-bottom:8px; margin-top:8px;">
+      <div class="chart-title" style="font-size:10px; letter-spacing:1.2px; margin-bottom:10px;">COSTOS (USD/ha)</div>
+      <div class="kpi-grid" id="kpi-r-costos"></div>
+    </div>
+
+    <!-- RINDE INDIFERENCIA + RIP en dos columnas -->
+    <div class="chart-grid-2" style="margin-top:8px;">
+      <div>
+        <div class="chart-title" style="font-size:10px; letter-spacing:1.2px; margin-bottom:10px;">RINDE DE INDIFERENCIA (tn/ha)</div>
+        <div id="kpi-r-rindes" style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px;"></div>
+      </div>
+      <div>
+        <div class="chart-title" style="font-size:10px; letter-spacing:1.2px; margin-bottom:10px;">RELACIÓN INSUMO-PRODUCTO (kg grano / unidad insumo)</div>
+        <div id="kpi-r-rip" style="display:grid; grid-template-columns:1fr 1fr; gap:12px;"></div>
+      </div>
+    </div>
+
+    <!-- NOTA INTERPRETATIVA -->
+    <div class="interp-block" style="margin-top:24px;" id="resumen-nota"></div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- 02 PRECIOS PIZARRA                             -->
+  <!-- ══════════════════════════════════════════════ -->
+  <div id="section-pizarra" class="section">
+    <div class="section-header">
+      <div class="section-title">
+        <span>02 · Mercado Disponible</span>
+        Precios Pizarra en Pesos
+      </div>
+      <div class="section-note">$/tonelada · Precio disponible mensual</div>
+    </div>
+
+    <div class="kpi-grid" id="kpi-pizarra"></div>
+
+    <div class="chart-grid-full chart-card">
+      <div class="chart-title">Evolución Histórica</div>
+      <div class="chart-subtitle">Precio pizarra mensual ($/tn)</div>
+      <div class="filter-row" id="filter-pizarra"></div>
+      <div class="chart-wrap-tall">
+        <canvas id="chart-pizarra-nivel"></canvas>
+      </div>
+      <div class="legend" id="legend-pizarra"></div>
+    </div>
+
+    <div class="chart-grid-full" style="margin-top:20px">
+      <div class="chart-card">
+        <div class="chart-title">Variación Interanual</div>
+        <div class="chart-subtitle">Tasa a/a (%)</div>
+        <div class="chart-wrap">
+          <canvas id="chart-pizarra-yoy"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="interp-block">
+      <h4>📊 Nota de interpretación</h4>
+      <p id="pizarra-interp">Los precios pizarra reflejan el precio disponible en el mercado de referencia, expresado en pesos por tonelada. Las variaciones interanuales permiten aislar el componente inflacionario de la dinámica de precios relativos.</p>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- 03 COSTOS USD/HA                               -->
+  <!-- ══════════════════════════════════════════════ -->
+  <div id="section-costos" class="section">
+    <div class="section-header">
+      <div class="section-title">
+        <span>03 · Estructura de Costos</span>
+        Costos en USD por Hectárea
+      </div>
+      <div class="section-note">USD por hectárea · precio disponible mensual</div>
+    </div>
+
+    <div class="kpi-grid" id="kpi-costos"></div>
+
+    <div class="chart-grid-full chart-card">
+      <div class="chart-title">Evolución del Costo</div>
+      <div class="chart-subtitle">USD por hectárea</div>
+      <div class="chart-wrap-tall">
+        <canvas id="chart-costos-abs"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-grid-full" style="margin-top:20px">
+      <div class="chart-card">
+        <div class="chart-title">Variación Interanual</div>
+        <div class="chart-subtitle">Tasa a/a (%)</div>
+        <div class="chart-wrap">
+          <canvas id="chart-costos-yoy-abs"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="interp-block">
+      <h4>📊 Nota de interpretación</h4>
+      <p>Los costos en dólares por hectárea capturan la estructura real de costos del productor agrícola, aislando el efecto del tipo de cambio. Una suba sostenida del costo en USD deteriora la ecuación económica del productor independientemente de la evolución del precio en pesos.</p>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- 04 RINDE DE INDIFERENCIA                       -->
+  <!-- ══════════════════════════════════════════════ -->
+  <div id="section-rindes" class="section">
+    <div class="section-header">
+      <div class="section-title">
+        <span>04 · Umbral de Rentabilidad</span>
+        Rinde de Indiferencia
+      </div>
+      <div class="section-note">tn/ha · Producción mínima para cubrir costos</div>
+    </div>
+
+    <div class="kpi-grid" id="kpi-rindes"></div>
+
+    <div class="chart-grid-full chart-card">
+      <div class="chart-title">Evolución del Rinde de Indiferencia</div>
+      <div class="chart-subtitle">Toneladas por hectárea necesarias para cubrir costos totales</div>
+      <div class="chart-wrap-tall">
+        <canvas id="chart-rindes-nivel"></canvas>
+      </div>
+      <div class="legend" id="legend-rindes"></div>
+    </div>
+
+    <div class="chart-grid-full" style="margin-top:20px">
+      <div class="chart-card">
+        <div class="chart-title">Variación Interanual</div>
+        <div class="chart-subtitle">Tasa a/a (%)</div>
+        <div class="chart-wrap">
+          <canvas id="chart-rindes-yoy"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="interp-block">
+      <h4>📊 Nota de interpretación</h4>
+      <p>El rinde de indiferencia es la producción mínima necesaria para que el productor cubra sus costos totales. Un valor creciente indica deterioro de la ecuación económica: se requiere mayor rendimiento para alcanzar el punto de equilibrio.</p>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- 05 RELACION INSUMO-PRODUCTO                    -->
+  <!-- ══════════════════════════════════════════════ -->
+  <div id="section-rip" class="section">
+    <div class="section-header">
+      <div class="section-title">
+        <span>05 · Competitividad</span>
+        Relación Insumo-Producto
+      </div>
+      <div class="section-note">kg de grano necesarios para pagar 1 unidad de insumo</div>
+    </div>
+
+    <div class="kpi-grid" id="kpi-rip"></div>
+
+    <div class="chart-grid-full chart-card">
+      <div class="chart-title">Evolución de la Relación Insumo-Producto</div>
+      <div class="chart-subtitle">kg de grano necesarios para adquirir 1 unidad de insumo</div>
+      <div class="chart-wrap-tall">
+        <canvas id="chart-rip-nivel"></canvas>
+      </div>
+      <div class="legend" id="legend-rip"></div>
+    </div>
+
+    <div class="chart-grid-full" style="margin-top:20px">
+      <div class="chart-card">
+        <div class="chart-title">Variación Interanual</div>
+        <div class="chart-subtitle">Tasa a/a (%)</div>
+        <div class="chart-wrap">
+          <canvas id="chart-rip-yoy"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="interp-block">
+      <h4>📊 Nota de interpretación</h4>
+      <p>La relación insumo-producto expresa cuántos kg de cereal se necesitan para adquirir una unidad de insumo (gasoil o urea). Un aumento implica que los insumos se encarecen respecto al producto: deterioro de la competitividad del productor primario.</p>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <span>Fuente: BOLSACER · FCEco UNER · Elaboración propia</span>
+  <span>Monitor PCI-ER — v2025</span>
+</footer>
+
+<script>
+// ════════════════════════════════════════════════════════
+// DATA
+// ════════════════════════════════════════════════════════
+const DATA = {
+  pizarra: [{"periodo":"2023-01","trigo":56500.0,"maiz":47283.0,"soja":83000.0,"arroz":51500.0},{"periodo":"2023-02","trigo":57600.0,"maiz":49899.0,"soja":89000.0,"arroz":55000.0},{"periodo":"2023-03","trigo":58202.0,"maiz":50778.0,"soja":88283.0,"arroz":64000.0},{"periodo":"2023-04","trigo":59110.0,"maiz":51093.0,"soja":100311.0,"arroz":64000.0},{"periodo":"2023-05","trigo":67833.0,"maiz":48534.0,"soja":103475.0,"arroz":85000.0},{"periodo":"2023-06","trigo":73344.0,"maiz":48603.0,"soja":91000.0,"arroz":95000.0},{"periodo":"2023-07","trigo":72913.0,"maiz":51905.0,"soja":99750.0,"arroz":115000.0},{"periodo":"2023-08","trigo":84000.0,"maiz":62022.0,"soja":123413.0,"arroz":135000.0},{"periodo":"2023-09","trigo":85500.0,"maiz":68238.0,"soja":160500.0,"arroz":160000.0},{"periodo":"2023-10","trigo":110667.0,"maiz":85310.0,"soja":172967.0,"arroz":210000.0},{"periodo":"2023-11","trigo":114300.0,"maiz":101145.0,"soja":206700.0,"arroz":280000.0},{"periodo":"2023-12","trigo":179267.0,"maiz":149592.0,"soja":253733.0,"arroz":360000.0},{"periodo":"2024-01","trigo":180784.0,"maiz":155464.0,"soja":270841.0,"arroz":430000.0},{"periodo":"2024-02","trigo":176358.0,"maiz":144989.0,"soja":251661.0,"arroz":430000.0},{"periodo":"2024-03","trigo":170689.0,"maiz":147226.0,"soja":252150.0,"arroz":350000.0},{"periodo":"2024-04","trigo":187279.0,"maiz":152600.0,"soja":249890.0,"arroz":350000.0},{"periodo":"2024-05","trigo":231091.0,"maiz":160895.0,"soja":274395.0,"arroz":380000.0},{"periodo":"2024-06","trigo":228744.0,"maiz":162582.0,"soja":285882.0,"arroz":410000.0},{"periodo":"2024-07","trigo":228736.0,"maiz":155148.0,"soja":285705.0,"arroz":410000.0},{"periodo":"2024-08","trigo":230619.0,"maiz":160982.0,"soja":288832.0,"arroz":400000.0},{"periodo":"2024-09","trigo":209846.0,"maiz":169286.0,"soja":298471.0,"arroz":400000.0},{"periodo":"2024-10","trigo":205306.0,"maiz":179786.0,"soja":307064.0,"arroz":380000.0},{"periodo":"2024-11","trigo":191170.0,"maiz":183265.0,"soja":300760.0,"arroz":350000.0},{"periodo":"2024-12","trigo":195468.0,"maiz":183859.0,"soja":289006.0,"arroz":300000.0},{"periodo":"2025-01","trigo":200400.0,"maiz":205625.0,"soja":295470.0,"arroz":250000.0},{"periodo":"2025-02","trigo":220160.0,"maiz":217930.0,"soja":325665.0,"arroz":240000.0},{"periodo":"2025-03","trigo":227694.0,"maiz":208606.0,"soja":329111.0,"arroz":250000.0},{"periodo":"2025-04","trigo":237347.0,"maiz":224000.0,"soja":314395.0,"arroz":230000.0},{"periodo":"2025-05","trigo":226760.0,"maiz":210400.0,"soja":310600.0,"arroz":230000.0},{"periodo":"2025-06","trigo":233868.0,"maiz":202842.0,"soja":322047.0,"arroz":200000.0},{"periodo":"2025-07","trigo":251143.0,"maiz":216625.0,"soja":336381.0,"arroz":200000.0},{"periodo":"2025-08","trigo":267086.0,"maiz":231450.0,"soja":389640.0,"arroz":200000.0},{"periodo":"2025-09","trigo":274852.0,"maiz":250783.0,"soja":436877.0,"arroz":225000.0},{"periodo":"2025-10","trigo":265096.0,"maiz":254920.0,"soja":482886.0,"arroz":225000.0},{"periodo":"2025-11","trigo":250349.0,"maiz":262010.0,"soja":485167.0,"arroz":225000.0},{"periodo":"2025-12","trigo":248539.0,"maiz":275384.0,"soja":495684.0,"arroz":245000.0},{"periodo":"2026-01","trigo":257401.0,"maiz":278655.0,"soja":489506.0,"arroz":250000.0},{"periodo":"2026-02","trigo":253203.0,"maiz":253156.0,"soja":466250.0,"arroz":270000.0},{"periodo":"2026-03","trigo":254404.0,"maiz":243570.0,"soja":466150.0,"arroz":250000.0},{"periodo":"2026-04","trigo":268636.0,"maiz":256038.95,"soja":431789.47,"arroz":250000.0},{"periodo":"2026-05","trigo":295723.11,"maiz":257954.89,"soja":455000.0,"arroz":280000.0},{"periodo":"2026-06","trigo":296331.85,"maiz":259120.48,"soja":466190.48,"arroz":280000.0}],
+  costos: [{"periodo":"2023-01","trigo_usd":459.43,"maiz_usd":578.91,"soja1_usd":319.13000000000005,"soja2_usd":270.53,"idx_trigo":100.0,"idx_maiz":100.0,"idx_soja1":100.0,"idx_soja2":100.0},{"periodo":"2023-02","trigo_usd":438.94,"maiz_usd":559.42,"soja1_usd":311.3,"soja2_usd":265.7,"idx_trigo":95.5401258080665,"idx_maiz":96.63332815118066,"idx_soja1":97.54645442296241,"idx_soja2":98.21461575426017},{"periodo":"2023-03","trigo_usd":436.72999999999996,"maiz_usd":559.17,"soja1_usd":306.7,"soja2_usd":269.01,"idx_trigo":95.05909496550072,"idx_maiz":96.59014354562885,"idx_soja1":96.10503556544353,"idx_soja2":99.43813994751045},{"periodo":"2023-04","trigo_usd":413.3599999999999,"maiz_usd":534.76,"soja1_usd":292.02,"soja2_usd":257.52,"idx_trigo":89.97235705112855,"idx_maiz":92.37359865954986,"idx_soja1":91.50502929840502,"idx_soja2":95.19092152441505},{"periodo":"2023-05","trigo_usd":447.25999999999993,"maiz_usd":572.3500000000001,"soja1_usd":293.52,"soja2_usd":255.42,"idx_trigo":97.35106545066712,"idx_maiz":98.86683595032046,"idx_soja1":91.97505718672639,"idx_soja2":94.41466750452815},{"periodo":"2023-06","trigo_usd":438.1499999999999,"maiz_usd":560.8000000000001,"soja1_usd":285.38,"soja2_usd":249.17999999999998,"idx_trigo":95.36817360642533,"idx_maiz":96.87170717382669,"idx_soja1":89.42437251276908,"idx_soja2":92.10808413114997},{"periodo":"2023-07","trigo_usd":430.78000000000003,"maiz_usd":554.8900000000001,"soja1_usd":283.74999999999994,"soja2_usd":249.76,"idx_trigo":93.7640119278236,"idx_maiz":95.85082309858184,"idx_soja1":88.91360887412651,"idx_soja2":92.3224780985473},{"periodo":"2023-08","trigo_usd":476.31000000000006,"maiz_usd":598.1400000000001,"soja1_usd":291.05,"soja2_usd":254.85,"idx_trigo":103.6741179287378,"idx_maiz":103.32175985904549,"idx_soja1":91.20107793062388,"idx_soja2":94.20396998484458},{"periodo":"2023-09","trigo_usd":472.18,"maiz_usd":592.76,"soja1_usd":281.36,"soja2_usd":244.35999999999996,"idx_trigo":102.77517793787953,"idx_maiz":102.39242714757044,"idx_soja1":88.1646977720678,"idx_soja2":90.32639633312385},{"periodo":"2023-10","trigo_usd":490.54,"maiz_usd":597.2800000000001,"soja1_usd":293.5,"soja2_usd":254.79999999999998,"idx_trigo":106.7714341684261,"idx_maiz":103.17320481594723,"idx_soja1":91.96879014821545,"idx_soja2":94.18548774627583},{"periodo":"2023-11","trigo_usd":502.19999999999993,"maiz_usd":601.8000000000001,"soja1_usd":309.40000000000003,"soja2_usd":266.20000000000005,"idx_trigo":109.30936160024376,"idx_maiz":103.95398248432402,"idx_soja1":96.95108576442202,"idx_soja2":98.39943813994753},{"periodo":"2023-12","trigo_usd":516.6,"maiz_usd":612.9,"soja1_usd":316.5,"soja2_usd":268.79999999999995,"idx_trigo":112.44368021243716,"idx_maiz":105.87137897082448,"idx_soja1":99.17588443580985,"idx_soja2":99.36051454552175},{"periodo":"2024-01","trigo_usd":502.69999999999993,"maiz_usd":625.2,"soja1_usd":279.59999999999997,"soja2_usd":239.49999999999997,"idx_trigo":109.41819210761159,"idx_maiz":107.99606156397368,"idx_soja1":87.61319838310403,"idx_soja2":88.52992274424278},{"periodo":"2024-02","trigo_usd":475.7,"maiz_usd":612.5999999999999,"soja1_usd":285.5,"soja2_usd":244.9,"idx_trigo":103.54134470974903,"idx_maiz":105.8195574441623,"idx_soja1":89.46197474383479,"idx_soja2":90.52600450966622},{"periodo":"2024-03","trigo_usd":463.5,"maiz_usd":584.0,"soja1_usd":284.09999999999997,"soja2_usd":242.8,"idx_trigo":100.8858803299741,"idx_maiz":100.87923856903491,"idx_soja1":89.02328204806817,"idx_soja2":89.74975048977933},{"periodo":"2024-04","trigo_usd":410.6,"maiz_usd":575.9,"soja1_usd":275.8,"soja2_usd":238.70000000000002,"idx_trigo":89.37161265045818,"idx_maiz":99.48005734915617,"idx_soja1":86.42246106602323,"idx_soja2":88.23420692714303},{"periodo":"2024-05","trigo_usd":399.5,"maiz_usd":540.6,"soja1_usd":283.70000000000005,"soja2_usd":245.19999999999996,"idx_trigo":86.95557538689245,"idx_maiz":93.3823910452402,"idx_soja1":88.89794127784916,"idx_soja2":90.63689794107862},{"periodo":"2024-06","trigo_usd":395.9,"maiz_usd":527.7,"soja1_usd":281.3,"soja2_usd":244.39999999999998,"idx_trigo":86.17199573384411,"idx_maiz":91.15406539876666,"idx_soja1":88.14589665653494,"idx_soja2":90.34118212397885},{"periodo":"2024-07","trigo_usd":395.0,"maiz_usd":525.5,"soja1_usd":284.7,"soja2_usd":247.19999999999996,"idx_trigo":85.97610082058202,"idx_maiz":90.77404086991069,"idx_soja1":89.2112932033967,"idx_soja2":91.37618748382803},{"periodo":"2024-08","trigo_usd":403.90000000000003,"maiz_usd":531.9,"soja1_usd":284.3,"soja2_usd":252.4,"idx_trigo":87.91328385172932,"idx_maiz":91.87956677203711,"idx_soja1":89.0859524331777,"idx_soja2":93.29834029497654},{"periodo":"2024-09","trigo_usd":401.9,"maiz_usd":531.2,"soja1_usd":284.40000000000003,"soja2_usd":248.20000000000005,"idx_trigo":87.47796182225801,"idx_maiz":91.75864987649204,"idx_soja1":89.11728762573246,"idx_soja2":91.74583225520277},{"periodo":"2024-10","trigo_usd":395.29999999999995,"maiz_usd":523.3,"soja1_usd":281.8,"soja2_usd":245.5,"idx_trigo":86.0413991250027,"idx_maiz":90.39401634105474,"idx_soja1":88.30257261930873,"idx_soja2":90.74779137249105},{"periodo":"2024-11","trigo_usd":395.79999999999995,"maiz_usd":516.8,"soja1_usd":280.4,"soja2_usd":238.1,"idx_trigo":86.15022963237054,"idx_maiz":89.2712165967076,"idx_soja1":87.86387992354211,"idx_soja2":88.01242006431819},{"periodo":"2024-12","trigo_usd":392.1,"maiz_usd":515.15,"soja1_usd":278.59999999999997,"soja2_usd":236.8,"idx_trigo":85.34488387784864,"idx_maiz":88.98619820006564,"idx_soja1":87.29984645755646,"idx_soja2":87.53188186153108},{"periodo":"2025-01","trigo_usd":384.6,"maiz_usd":512.1,"soja1_usd":275.5,"soja2_usd":236.7,"idx_trigo":83.71242626733127,"idx_maiz":88.45934601233353,"idx_soja1":86.32845548835895,"idx_soja2":87.4949173843936},{"periodo":"2025-02","trigo_usd":400.69999999999993,"maiz_usd":503.19999999999993,"soja1_usd":274.5,"soja2_usd":236.29999999999998,"idx_trigo":87.21676860457522,"idx_maiz":86.92197405468897,"idx_soja1":86.01510356281138,"idx_soja2":87.34705947584371},{"periodo":"2025-03","trigo_usd":391.80999999999995,"maiz_usd":506.84999999999997,"soja1_usd":277.19999999999993,"soja2_usd":238.39999999999995,"idx_trigo":85.28176218357528,"idx_maiz":87.55246929574545,"idx_soja1":86.86115376178984,"idx_soja2":88.1233134957306},{"periodo":"2025-04","trigo_usd":386.69999999999993,"maiz_usd":500.9,"soja1_usd":275.4,"soja2_usd":241.2,"idx_trigo":84.1695143982761,"idx_maiz":86.5246756836123,"idx_soja1":86.29712029580419,"idx_soja2":89.1583188555798},{"periodo":"2025-05","trigo_usd":393.94000000000005,"maiz_usd":507.40000000000003,"soja1_usd":270.59999999999997,"soja2_usd":236.29999999999998,"idx_trigo":85.74538014496224,"idx_maiz":87.64747542795945,"idx_soja1":84.7930310531758,"idx_soja2":87.34705947584371},{"periodo":"2025-06","trigo_usd":399.5,"maiz_usd":508.5,"soja1_usd":280.29999999999995,"soja2_usd":243.4,"idx_trigo":86.95557538689245,"idx_maiz":87.83748769238741,"idx_soja1":87.83254473098734,"idx_soja2":89.97153735260416},{"periodo":"2025-07","trigo_usd":414.43000000000006,"maiz_usd":515.7,"soja1_usd":282.66999999999996,"soja2_usd":243.86999999999998,"idx_trigo":90.20525433689573,"idx_maiz":89.08120433227964,"idx_soja1":88.57518879453512,"idx_soja2":90.14527039515026},{"periodo":"2025-08","trigo_usd":408.92,"maiz_usd":513.0699999999999,"soja1_usd":272.24999999999994,"soja2_usd":234.84999999999997,"idx_trigo":89.00594214570229,"idx_maiz":88.62690228187455,"idx_soja1":85.3100617303293,"idx_soja2":86.81107455735038},{"periodo":"2025-09","trigo_usd":418.53999999999996,"maiz_usd":538.0400000000001,"soja1_usd":275.48999999999995,"soja2_usd":236.18999999999997,"idx_trigo":91.09984110745924,"idx_maiz":92.94018068438965,"idx_soja1":86.32532196910347,"idx_soja2":87.3063985509925},{"periodo":"2025-10","trigo_usd":404.53999999999996,"maiz_usd":523.2333333333333,"soja1_usd":271.69,"soja2_usd":232.98999999999998,"idx_trigo":88.05258690116013,"idx_maiz":90.38250044624093,"idx_soja1":85.13458465202267,"idx_soja2":86.12353528259344},{"periodo":"2025-11","trigo_usd":400.69000000000005,"maiz_usd":516.8633333333333,"soja1_usd":269.65999999999997,"soja2_usd":230.96000000000004,"idx_trigo":87.21459199442789,"idx_maiz":89.28215669678073,"idx_soja1":84.49848024316107,"idx_soja2":85.37315639670278},{"periodo":"2025-12","trigo_usd":400.19,"maiz_usd":506.79,"soja1_usd":274.53,"soja2_usd":234.13000000000002,"idx_trigo":87.10576148706005,"idx_maiz":87.54210499041302,"idx_soja1":86.02450412057779,"idx_soja2":86.5449303219606},{"periodo":"2026-01","trigo_usd":395.79999999999995,"maiz_usd":512.8933333333333,"soja1_usd":274.65,"soja2_usd":234.35000000000005,"idx_trigo":86.15022963237054,"idx_maiz":88.59638516061794,"idx_soja1":86.06210635164351,"idx_soja2":86.62625217166305},{"periodo":"2026-02","trigo_usd":402.94,"maiz_usd":519.3133333333334,"soja1_usd":276.78999999999996,"soja2_usd":236.39000000000004,"idx_trigo":87.7043292775831,"idx_maiz":89.70536583118852,"idx_soja1":86.73267947231534,"idx_soja2":87.38032750526746},{"periodo":"2026-03","trigo_usd":409.03000000000003,"maiz_usd":525.2233333333334,"soja1_usd":282.82,"soja2_usd":241.22000000000003,"idx_trigo":89.02988485732321,"idx_maiz":90.72624990643337,"idx_soja1":88.62219158336725,"idx_soja2":89.16571175100731},{"periodo":"2026-04","trigo_usd":473.47,"maiz_usd":585.16,"soja1_usd":297.91,"soja2_usd":249.31000000000003,"idx_trigo":103.05596064688854,"idx_maiz":101.07961513879533,"idx_soja1":93.3506721398803,"idx_soja2":92.15613795142869},{"periodo":"2026-05","trigo_usd":488.96,"maiz_usd":602.0633333333334,"soja1_usd":302.70000000000005,"soja2_usd":252.40000000000006,"idx_trigo":106.42752976514376,"idx_maiz":103.99947026883858,"idx_soja1":94.85162786325321,"idx_soja2":93.29834029497655}],
+  rindes: [{"periodo":"2023-01","trigo":1.481918705539823,"maiz":2.231307910475224,"soja":0.7007175859397591},{"periodo":"2023-02","trigo":1.4623133690277776,"maiz":2.15131458361891,"soja":0.6711921811235956},{"periodo":"2023-03","trigo":1.5240415280402735,"maiz":2.2366084216589863,"soja":0.705599683404506},{"periodo":"2023-04","trigo":1.5143892205041445,"maiz":2.2665616245669664,"soja":0.6304259145856387},{"periodo":"2023-05","trigo":1.524367154747689,"maiz":2.726378505377674,"soja":0.6558021127422081},{"periodo":"2023-06","trigo":1.4860784638825257,"maiz":2.8703076221632413,"soja":0.7801276257802198},{"periodo":"2023-07","trigo":1.5743099785497787,"maiz":2.8486388090357386,"soja":0.7579885576441101},{"periodo":"2023-08","trigo":1.8266153948928572,"maiz":3.106660387830125,"soja":0.7597022177971526},{"periodo":"2023-09","trigo":1.9328895396491228,"maiz":3.0403120619009933,"soja":0.6135541263551402},{"periodo":"2023-10","trigo":1.5514923781795837,"maiz":2.45059412158012,"soja":0.59393403019073},{"periodo":"2023-11","trigo":1.554668844094488,"maiz":2.1053057760640668,"soja":0.5296478943396227},{"periodo":"2023-12","trigo":1.85005863890175,"maiz":2.630344882279801,"soja":0.8008076306589997},{"periodo":"2024-01","trigo":2.2755458605296925,"maiz":3.29098445041939,"soja":0.8448107996942855},{"periodo":"2024-02","trigo":2.252058822395355,"maiz":3.527635313023746,"soja":0.9471787325012615},{"periodo":"2024-03","trigo":2.3090622357035313,"maiz":3.3730266175811336,"soja":0.9580842378346222},{"periodo":"2024-04","trigo":1.905148350749417,"maiz":3.2793780142201836,"soja":0.9590567815438794},{"periodo":"2024-05","trigo":1.533170950837549,"maiz":2.9798220091363934,"soja":0.916938002951949},{"periodo":"2024-06","trigo":1.5642214198405202,"maiz":2.9334390607816365,"soja":0.8892939926962873},{"periodo":"2024-07","trigo":1.5952331683687746,"maiz":3.1288744463351126,"soja":0.9205157503018848},{"periodo":"2024-08","trigo":1.65140577992273,"maiz":3.1154996257966725,"soja":0.9281252413859961},{"periodo":"2024-09","trigo":1.842101485184373,"maiz":3.0180974946540178,"soja":0.9164814798087586},{"periodo":"2024-10","trigo":1.8899297120395895,"maiz":2.8570335791440935,"soja":0.900808687309486},{"periodo":"2024-11","trigo":2.0742133266725946,"maiz":2.8251424077701683,"soja":0.9340181243516424},{"periodo":"2024-12","trigo":2.047490442476518,"maiz":2.8598912613198157,"soja":0.9839543797014594},{"periodo":"2025-01","trigo":2.002768803592814,"maiz":2.5989511452401217,"soja":0.9730327688090161},{"periodo":"2025-02","trigo":1.9264440577307411,"maiz":2.443988115449915,"soja":0.8921681981484042},{"periodo":"2025-03","trigo":1.8395675152046163,"maiz":2.5974336198143866,"soja":0.9004148109300506},{"periodo":"2025-04","trigo":1.8273260062271692,"maiz":2.5080063,"soja":0.9824578228025254},{"periodo":"2025-05","trigo":1.9935511247486333,"maiz":2.767377928136882,"soja":0.9997469462974885},{"periodo":"2025-06","trigo":2.018024878777772,"maiz":2.9615127540154407,"soja":1.0282160386216916},{"periodo":"2025-07","trigo":2.090809688348869,"maiz":3.016289008147721,"soja":1.0647132466132152},{"periodo":"2025-08","trigo":2.0355783247920147,"maiz":2.9472706958723265,"soja":0.9289769608196025},{"periodo":"2025-09","trigo":2.131740658092355,"maiz":3.003397194020329,"soja":0.882760633709259},{"periodo":"2025-10","trigo":2.1852855684657633,"maiz":2.9392829543778443,"soja":0.8057103485356792},{"periodo":"2025-11","trigo":2.284938610276055,"maiz":2.816240568914673,"soja":0.7934821659675947},{"periodo":"2025-12","trigo":2.3312645868978312,"maiz":2.664460055714929,"soja":0.8018715225446049},{"periodo":"2026-01","trigo":2.2286108999576535,"maiz":2.6676503396625457,"soja":0.8131867134519292},{"periodo":"2026-02","trigo":2.2432879226312483,"maiz":2.8917099632558583,"soja":0.836845015997855},{"periodo":"2026-03","trigo":2.245029238773762,"maiz":3.01100162777162,"soja":0.8471790435138903},{"periodo":"2026-04","trigo":2.311028512270713,"maiz":3.262238054524851,"soja":0.9298614864083286}],
+  rip: [{"periodo":"2023-01","trigo_gasoil":4.99,"trigo_urea":1.65,"maiz_gasoil":5.96,"soja_gasoil":3.4},{"periodo":"2023-02","trigo_gasoil":5.15,"trigo_urea":1.02,"maiz_gasoil":5.94,"soja_gasoil":3.33},{"periodo":"2023-03","trigo_gasoil":5.27,"trigo_urea":0.93,"maiz_gasoil":6.04,"soja_gasoil":3.48},{"periodo":"2023-04","trigo_gasoil":5.32,"trigo_urea":0.97,"maiz_gasoil":6.15,"soja_gasoil":3.13},{"periodo":"2023-05","trigo_gasoil":4.8,"trigo_urea":0.9,"maiz_gasoil":6.71,"soja_gasoil":3.15},{"periodo":"2023-06","trigo_gasoil":4.57,"trigo_urea":0.79,"maiz_gasoil":6.9,"soja_gasoil":3.69},{"periodo":"2023-07","trigo_gasoil":4.87,"trigo_urea":0.78,"maiz_gasoil":6.84,"soja_gasoil":3.56},{"periodo":"2023-08","trigo_gasoil":4.82,"trigo_urea":0.91,"maiz_gasoil":6.53,"soja_gasoil":3.28},{"periodo":"2023-09","trigo_gasoil":5.3,"trigo_urea":1.0,"maiz_gasoil":6.64,"soja_gasoil":2.82},{"periodo":"2023-10","trigo_gasoil":4.23,"trigo_urea":0.82,"maiz_gasoil":5.48,"soja_gasoil":2.7},{"periodo":"2023-11","trigo_gasoil":4.58,"trigo_urea":0.8,"maiz_gasoil":5.18,"soja_gasoil":2.53},{"periodo":"2023-12","trigo_gasoil":4.31,"trigo_urea":0.89,"maiz_gasoil":5.16,"soja_gasoil":3.04},{"periodo":"2024-01","trigo_gasoil":5.67,"trigo_urea":1.01,"maiz_gasoil":6.6,"soja_gasoil":3.79},{"periodo":"2024-02","trigo_gasoil":6.23,"trigo_urea":1.13,"maiz_gasoil":7.58,"soja_gasoil":4.37},{"periodo":"2024-03","trigo_gasoil":6.9,"trigo_urea":1.18,"maiz_gasoil":8.0,"soja_gasoil":4.67},{"periodo":"2024-04","trigo_gasoil":6.61,"trigo_urea":1.09,"maiz_gasoil":8.11,"soja_gasoil":4.95},{"periodo":"2024-05","trigo_gasoil":5.54,"trigo_urea":0.91,"maiz_gasoil":7.95,"soja_gasoil":4.66},{"periodo":"2024-06","trigo_gasoil":5.62,"trigo_urea":0.93,"maiz_gasoil":7.91,"soja_gasoil":4.5},{"periodo":"2024-07","trigo_gasoil":5.91,"trigo_urea":0.95,"maiz_gasoil":8.71,"soja_gasoil":4.73},{"periodo":"2024-08","trigo_gasoil":5.91,"trigo_urea":0.96,"maiz_gasoil":8.46,"soja_gasoil":4.72},{"periodo":"2024-09","trigo_gasoil":6.78,"trigo_urea":0.88,"maiz_gasoil":8.41,"soja_gasoil":4.77},{"periodo":"2024-10","trigo_gasoil":6.68,"trigo_urea":0.88,"maiz_gasoil":7.63,"soja_gasoil":4.47},{"periodo":"2024-11","trigo_gasoil":7.33,"trigo_urea":0.96,"maiz_gasoil":7.65,"soja_gasoil":4.66},{"periodo":"2024-12","trigo_gasoil":7.48,"trigo_urea":0.97,"maiz_gasoil":7.95,"soja_gasoil":5.06},{"periodo":"2025-01","trigo_gasoil":7.35,"trigo_urea":1.05,"maiz_gasoil":7.16,"soja_gasoil":4.98},{"periodo":"2025-02","trigo_gasoil":6.86,"trigo_urea":1.1,"maiz_gasoil":6.93,"soja_gasoil":4.64},{"periodo":"2025-03","trigo_gasoil":6.74,"trigo_urea":1.05,"maiz_gasoil":7.36,"soja_gasoil":4.67},{"periodo":"2025-04","trigo_gasoil":6.57,"trigo_urea":1.09,"maiz_gasoil":6.96,"soja_gasoil":4.96},{"periodo":"2025-05","trigo_gasoil":6.48,"trigo_urea":1.35,"maiz_gasoil":6.98,"soja_gasoil":4.73},{"periodo":"2025-06","trigo_gasoil":6.27,"trigo_urea":1.12,"maiz_gasoil":7.23,"soja_gasoil":4.55},{"periodo":"2025-07","trigo_gasoil":6.25,"trigo_urea":1.24,"maiz_gasoil":7.25,"soja_gasoil":4.67},{"periodo":"2025-08","trigo_gasoil":6.13,"trigo_urea":1.27,"maiz_gasoil":7.08,"soja_gasoil":4.2},{"periodo":"2025-09","trigo_gasoil":6.32,"trigo_urea":1.21,"maiz_gasoil":6.93,"soja_gasoil":3.98},{"periodo":"2025-10","trigo_gasoil":6.75,"trigo_urea":1.2,"maiz_gasoil":7.02,"soja_gasoil":3.71},{"periodo":"2025-11","trigo_gasoil":7.5,"trigo_urea":1.28,"maiz_gasoil":7.17,"soja_gasoil":3.87},{"periodo":"2025-12","trigo_gasoil":7.84,"trigo_urea":1.25,"maiz_gasoil":7.08,"soja_gasoil":3.93},{"periodo":"2026-01","trigo_gasoil":7.7,"trigo_urea":1.31,"maiz_gasoil":7.11,"soja_gasoil":4.05},{"periodo":"2026-02","trigo_gasoil":8.1,"trigo_urea":1.46,"maiz_gasoil":8.1,"soja_gasoil":4.4},{"periodo":"2026-03","trigo_gasoil":9.57,"trigo_urea":1.86,"maiz_gasoil":9.99,"soja_gasoil":5.22},{"periodo":"2026-04","trigo_gasoil":9.22,"trigo_urea":2.09,"maiz_gasoil":9.67,"soja_gasoil":5.73},{"periodo":"2026-05","trigo_gasoil":8.48,"trigo_urea":1.69,"maiz_gasoil":9.73,"soja_gasoil":5.51}]
+};
+
+// ════════════════════════════════════════════════════════
+// COLORS
+// ════════════════════════════════════════════════════════
+const C = {
+  trigo:  '#c9a84c',
+  maiz:   '#c45e1a',
+  soja:   '#3a7d44',
+  arroz:  '#2563a8',
+  soja2:  '#7c4da0',
+  grid:   'rgba(180,170,150,0.4)',
+  zero:   'rgba(90,83,64,0.3)',
+};
+
+// ════════════════════════════════════════════════════════
+// HELPERS
+// ════════════════════════════════════════════════════════
+function fmtPeso(v) {
+  if (v == null) return '—';
+  return '$' + Math.round(v).toLocaleString('es-AR');
+}
+
+function fmtUSD(v) {
+  if (v == null) return '—';
+  return 'USD ' + v.toFixed(0);
+}
+
+function fmtPct(v, decimals=1) {
+  if (v == null) return '—';
+  const sign = v >= 0 ? '+' : '';
+  return sign + v.toFixed(decimals) + '%';
+}
+
+function fmtNum(v, dec=2) {
+  if (v == null) return '—';
+  return v.toFixed(dec);
+}
+
+function calcYoY(arr, key) {
+  // Returns array of {periodo, val} for items that have a match 12 periods earlier
+  return arr.map((item, i) => {
+    if (i < 12) return {periodo: item.periodo, val: null};
+    const prev = arr[i - 12][key];
+    const curr = item[key];
+    if (!prev || !curr) return {periodo: item.periodo, val: null};
+    return {periodo: item.periodo, val: ((curr - prev) / Math.abs(prev)) * 100};
+  });
+}
+
+function calcMoM(arr, key) {
+  return arr.map((item, i) => {
+    if (i < 1) return {periodo: item.periodo, val: null};
+    const prev = arr[i - 1][key];
+    const curr = item[key];
+    if (!prev || !curr) return {periodo: item.periodo, val: null};
+    return {periodo: item.periodo, val: ((curr - prev) / Math.abs(prev)) * 100};
+  });
+}
+
+function lastValid(arr, key) {
+  for (let i = arr.length - 1; i >= 0; i--) {
+    if (arr[i][key] != null) return arr[i][key];
+  }
+  return null;
+}
+
+function lastPeriod(arr) {
+  for (let i = arr.length - 1; i >= 0; i--) {
+    const r = arr[i];
+    const keys = Object.keys(r).filter(k => k !== 'periodo');
+    if (keys.some(k => r[k] != null)) return r.periodo;
+  }
+  return null;
+}
+
+function fmtPeriodo(p) {
+  if (!p) return '—';
+  const [yr, mo] = p.split('-');
+  const meses = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  return meses[parseInt(mo)-1] + '-' + yr;
+}
+
+const chartDefaults = {
+  responsive: true,
+  maintainAspectRatio: false,
+  animation: { duration: 600 },
+  plugins: {
+    legend: { display: false },
+    tooltip: {
+      backgroundColor: '#ffffff',
+      borderColor: '#d8d4c8',
+      borderWidth: 1,
+      titleColor: '#5a5340',
+      bodyColor: '#1e1b14',
+      padding: 10,
+      titleFont: { family: "'IBM Plex Mono', monospace", size: 11 },
+      bodyFont: { family: "'IBM Plex Mono', monospace", size: 12 },
+    }
+  },
+  scales: {
+    x: {
+      grid: { color: C.grid, lineWidth: 0.5 },
+      ticks: {
+        color: '#8a8270',
+        font: { family: "'IBM Plex Mono', monospace", size: 9 },
+        maxRotation: 45,
+        autoSkip: true,
+        maxTicksLimit: 18,
+      }
+    },
+    y: {
+      grid: { color: C.grid, lineWidth: 0.5 },
+      ticks: {
+        color: '#8a8270',
+        font: { family: "'IBM Plex Mono', monospace", size: 10 },
+      }
+    }
+  }
+};
+
+function lineDataset(data, label, color, fill=false) {
+  return {
+    label,
+    data,
+    borderColor: color,
+    backgroundColor: fill ? color.replace(')', ',0.12)').replace('rgb', 'rgba') : 'transparent',
+    borderWidth: 2,
+    pointRadius: 2,
+    pointHoverRadius: 5,
+    tension: 0.3,
+    fill,
+    spanGaps: true,
+  };
+}
+
+function barDataset(data, label, colors) {
+  return {
+    label,
+    data,
+    backgroundColor: data.map(v => v == null ? 'transparent' : v >= 0 ? 'rgba(63,185,80,0.7)' : 'rgba(255,123,114,0.7)'),
+    borderColor: data.map(v => v == null ? 'transparent' : v >= 0 ? '#3fb950' : '#ff7b72'),
+    borderWidth: 1,
+    borderRadius: 2,
+    spanGaps: true,
+  };
+}
+
+function makeChart(id, type, labels, datasets, extraOptions={}) {
+  const ctx = document.getElementById(id);
+  if (!ctx) return null;
+  const existing = Chart.getChart(ctx);
+  if (existing) existing.destroy();
+
+  return new Chart(ctx, {
+    type,
+    data: { labels, datasets },
+    options: deepMerge(chartDefaults, extraOptions),
+  });
+}
+
+function deepMerge(a, b) {
+  const out = {...a};
+  for (const k in b) {
+    if (b[k] && typeof b[k] === 'object' && !Array.isArray(b[k])) {
+      out[k] = deepMerge(a[k] || {}, b[k]);
+    } else {
+      out[k] = b[k];
+    }
+  }
+  return out;
+}
+
+// ════════════════════════════════════════════════════════
+// NAV
+// ════════════════════════════════════════════════════════
+function showSection(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('section-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ════════════════════════════════════════════════════════
+// SECTION: RESUMEN
+// ════════════════════════════════════════════════════════
+function buildResumen() {
+  const lastPiz   = DATA.pizarra[DATA.pizarra.length - 1];
+  const lastPiz12 = DATA.pizarra[DATA.pizarra.length - 13];
+  const lastCost  = DATA.costos[DATA.costos.length - 1];
+  const lastCost12= DATA.costos[DATA.costos.length - 13];
+  const lastRind  = DATA.rindes[DATA.rindes.length - 1];
+  const lastRind12= DATA.rindes[DATA.rindes.length - 13];
+  const ripValid  = DATA.rip;
+  const lastRIP   = ripValid[ripValid.length - 1];
+  const lastRIP12 = ripValid.length >= 13 ? ripValid[ripValid.length - 13] : null;
+
+  document.getElementById('last-period-header').textContent = fmtPeriodo(lastPiz.periodo);
+  document.getElementById('resumen-fecha').textContent = 'Datos al ' + fmtPeriodo(lastPiz.periodo);
+
+  function yoy(curr, prev) {
+    if (!curr || !prev) return null;
+    return ((curr - prev) / Math.abs(prev)) * 100;
+  }
+
+  function kpiCard(cls, label, value, yoyVal, sub) {
+    const dir = yoyVal == null ? 'neutral' : yoyVal >= 0 ? 'up' : 'down';
+    const arrow = yoyVal == null ? '' : yoyVal >= 0 ? '▲' : '▼';
+    const pct = yoyVal == null ? '—' : (yoyVal >= 0 ? '+' : '') + yoyVal.toFixed(1) + '%';
+    return `<div class="kpi-card ${cls}">
+      <div class="kpi-label">${label}</div>
+      <div class="kpi-value" style="font-size:18px;">${value}</div>
+      <div class="kpi-change ${dir}">${arrow} ${pct} a/a</div>
+      ${sub ? `<div class="kpi-sub">${sub}</div>` : ''}
+    </div>`;
+  }
+
+  // ── PIZARRA
+  document.getElementById('kpi-r-pizarra').innerHTML = [
+    {k:'trigo', label:'Trigo',  cls:'trigo', fmt: v => fmtPeso(v)},
+    {k:'maiz',  label:'Maíz',   cls:'maiz',  fmt: v => fmtPeso(v)},
+    {k:'soja',  label:'Soja',   cls:'soja',  fmt: v => fmtPeso(v)},
+    {k:'arroz', label:'Arroz',  cls:'arroz', fmt: v => fmtPeso(v)},
+  ].map(c => kpiCard(c.cls, c.label, c.fmt(lastPiz[c.k]),
+    yoy(lastPiz[c.k], lastPiz12?.[c.k]),
+    fmtPeriodo(lastPiz.periodo))
+  ).join('');
+
+  // ── COSTOS
+  document.getElementById('kpi-r-costos').innerHTML = [
+    {k:'trigo_usd',  label:'Trigo',    cls:'trigo'},
+    {k:'maiz_usd',   label:'Maíz',     cls:'maiz'},
+    {k:'soja1_usd',  label:'Soja 1ra', cls:'soja'},
+    {k:'soja2_usd',  label:'Soja 2da', cls:'soja2'},
+  ].map(c => kpiCard(c.cls, c.label, fmtUSD(lastCost[c.k]),
+    yoy(lastCost[c.k], lastCost12?.[c.k]),
+    fmtPeriodo(lastCost.periodo))
+  ).join('');
+
+  // ── RINDES
+  document.getElementById('kpi-r-rindes').innerHTML = [
+    {k:'trigo', label:'Trigo', cls:'trigo'},
+    {k:'maiz',  label:'Maíz',  cls:'maiz'},
+    {k:'soja',  label:'Soja',  cls:'soja'},
+  ].map(c => kpiCard(c.cls, c.label,
+    fmtNum(lastRind[c.k], 2) + ' tn/ha',
+    yoy(lastRind[c.k], lastRind12?.[c.k]),
+    fmtPeriodo(lastRind.periodo))
+  ).join('');
+
+  // ── RIP
+  document.getElementById('kpi-r-rip').innerHTML = [
+    {k:'trigo_gasoil', label:'Trigo / Gasoil', cls:'trigo'},
+    {k:'trigo_urea',   label:'Trigo / Urea',   cls:'trigo'},
+    {k:'maiz_gasoil',  label:'Maíz / Gasoil',  cls:'maiz'},
+    {k:'soja_gasoil',  label:'Soja / Gasoil',  cls:'soja'},
+  ].map(c => kpiCard(c.cls, c.label,
+    fmtNum(lastRIP?.[c.k], 2),
+    yoy(lastRIP?.[c.k], lastRIP12?.[c.k]),
+    fmtPeriodo(lastRIP?.periodo))
+  ).join('');
+
+  // ── NOTA INTERPRETATIVA RIP
+  const ripTG    = lastRIP?.trigo_gasoil;
+  const ripTU    = lastRIP?.trigo_urea;
+  const ripMG    = lastRIP?.maiz_gasoil;
+  const ripSG    = lastRIP?.soja_gasoil;
+  const ripTGyoy = yoy(ripTG, lastRIP12?.trigo_gasoil);
+  const ripMGyoy = yoy(ripMG, lastRIP12?.maiz_gasoil);
+  const ripSGyoy = yoy(ripSG, lastRIP12?.soja_gasoil);
+  const ripTUyoy = yoy(ripTU, lastRIP12?.trigo_urea);
+
+  function pctStr(v) {
+    if (v == null) return '—';
+    const col = v >= 0 ? 'var(--red)' : 'var(--green)'; // sube = más caro = malo para productor
+    const sign = v >= 0 ? '+' : '';
+    return `<strong style="color:${col}">${sign}${v.toFixed(1)}%</strong>`;
+  }
+  function val(v) { return v == null ? '—' : `<strong>${v.toFixed(2)}</strong>`; }
+
+  const ripPeriodo = fmtPeriodo(lastRIP?.periodo);
+  const ripDir = (ripTGyoy != null && ripTGyoy > 0) ? 'deterioro' : 'mejora';
+  const ripDirDesc = (ripTGyoy != null && ripTGyoy > 0)
+    ? 'se encarecieron en términos de cereal, lo que implica un deterioro en la ecuación del productor.'
+    : 'se abarataron en términos de cereal, lo que implica una mejora relativa en la ecuación del productor.';
+
+  document.getElementById('resumen-nota').innerHTML = `
+    <h4>📌 Lectura de la Relación Insumo-Producto · ${ripPeriodo}</h4>
+    <p style="margin-top:8px;">
+      La relación insumo-producto expresa cuántos <strong>kg de grano</strong> son necesarios para adquirir
+      una unidad de insumo (precio insumo ÷ precio grano). Un valor más alto indica que el insumo se encareció
+      relativamente respecto al cereal, deteriorando la posición del productor.
+    </p>
+    <p style="margin-top:10px;">
+      Al período ${ripPeriodo}, se requieren ${val(ripTG)} kg de trigo para comprar 1 litro de gasoil
+      (var. a/a: ${pctStr(ripTGyoy)}), ${val(ripMG)} kg de maíz (${pctStr(ripMGyoy)})
+      y ${val(ripSG)} kg de soja (${pctStr(ripSGyoy)}).
+      La relación trigo/urea se ubica en ${val(ripTU)} kg/kg (${pctStr(ripTUyoy)}).
+      En términos generales, los insumos ${ripDirDesc}
+    </p>
+  `;
+}
+
+// ════════════════════════════════════════════════════════
+// SECTION: PIZARRA
+// ════════════════════════════════════════════════════════
+let pizarraVisibility = {trigo: true, maiz: true, soja: true, arroz: true};
+let chartPizNivel = null;
+
+function buildPizarra() {
+  const P = DATA.pizarra;
+  const labels = P.map(r => fmtPeriodo(r.periodo));
+  const last = P[P.length - 1];
+  const prev12 = P[P.length - 13];
+
+  // KPI
+  const kpis = [
+    {k:'trigo', label:'Trigo', cls:'trigo'},
+    {k:'maiz', label:'Maíz', cls:'maiz'},
+    {k:'soja', label:'Soja', cls:'soja'},
+    {k:'arroz', label:'Arroz', cls:'arroz'},
+  ];
+  document.getElementById('kpi-pizarra').innerHTML = kpis.map(c => {
+    const curr = last[c.k];
+    const prev = prev12?.[c.k];
+    const yoy = curr && prev ? ((curr-prev)/prev*100) : null;
+    const cls = yoy==null?'neutral':yoy>=0?'up':'down';
+    const arrow = yoy==null?'':yoy>=0?'▲':'▼';
+    return `<div class="kpi-card ${c.cls}">
+      <div class="kpi-label">${c.label}</div>
+      <div class="kpi-value">${fmtPeso(curr)}</div>
+      <div class="kpi-change ${cls}">${arrow} ${fmtPct(yoy)} a/a</div>
+      <div class="kpi-sub">$/tn · ${fmtPeriodo(last.periodo)}</div>
+    </div>`;
+  }).join('');
+
+  // Filter buttons
+  const filterEl = document.getElementById('filter-pizarra');
+  filterEl.innerHTML = ['trigo','maiz','soja','arroz'].map(k =>
+    `<button class="filter-btn active-${k}" onclick="togglePizarra('${k}', this)">${k.charAt(0).toUpperCase()+k.slice(1)}</button>`
+  ).join('');
+
+  // Level chart
+  const datasets = [
+    lineDataset(P.map(r=>r.trigo), 'Trigo', C.trigo),
+    lineDataset(P.map(r=>r.maiz), 'Maíz', C.maiz),
+    lineDataset(P.map(r=>r.soja), 'Soja', C.soja),
+    lineDataset(P.map(r=>r.arroz), 'Arroz', C.arroz),
+  ];
+
+  chartPizNivel = makeChart('chart-pizarra-nivel', 'line', labels, datasets, {
+    plugins: { tooltip: { callbacks: {
+      label: ctx => ` ${ctx.dataset.label}: ${fmtPeso(ctx.raw)}/tn`
+    }}}
+  });
+
+  // Legend
+  const legColors = [C.trigo, C.maiz, C.soja, C.arroz];
+  const legLabels = ['Trigo', 'Maíz', 'Soja', 'Arroz'];
+  document.getElementById('legend-pizarra').innerHTML = legLabels.map((l,i) =>
+    `<div class="legend-item"><div class="legend-dot" style="background:${legColors[i]}"></div>${l}</div>`
+  ).join('');
+
+  // YoY bar chart
+  const yoyLabels = P.map(r => fmtPeriodo(r.periodo));
+  const yoyTrigo = calcYoY(P, 'trigo').map(r=>r.val);
+  const yoySoja = calcYoY(P, 'soja').map(r=>r.val);
+  const yoyMaiz = calcYoY(P, 'maiz').map(r=>r.val);
+  const yoyArroz = calcYoY(P, 'arroz').map(r=>r.val);
+
+  function barDs(data, label, color) {
+    return {
+      label, data,
+      backgroundColor: data.map(v => v == null ? 'transparent' : color + 'cc'),
+      borderColor: color,
+      borderWidth: 1,
+      borderRadius: 2,
+      spanGaps: true,
+    };
+  }
+
+  makeChart('chart-pizarra-yoy', 'bar', yoyLabels, [
+    barDs(yoyTrigo, 'Trigo', C.trigo),
+    barDs(yoyMaiz, 'Maíz', C.maiz),
+    barDs(yoySoja, 'Soja', C.soja),
+    barDs(yoyArroz, 'Arroz', C.arroz),
+  ], {
+    plugins: {
+      legend: { display: true, labels: { color: '#5a5340', font: { family: "'IBM Plex Mono', monospace", size: 10 }, boxWidth: 10 }},
+      tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label}: ${fmtPct(ctx.raw)}` }}
+    },
+    scales: { y: { ticks: { callback: v => fmtPct(v) } } }
+  });
+}
+
+function togglePizarra(key, btn) {
+  if (!chartPizNivel) return;
+  const keyMap = {trigo:0, maiz:1, soja:2, arroz:3};
+  const idx = keyMap[key];
+  const ds = chartPizNivel.data.datasets[idx];
+  ds.hidden = !ds.hidden;
+  btn.style.opacity = ds.hidden ? '0.35' : '1';
+  chartPizNivel.update();
+}
+
+// ════════════════════════════════════════════════════════
+// SECTION: COSTOS
+// ════════════════════════════════════════════════════════
+function buildCostos() {
+  const C_data = DATA.costos;
+  const labels = C_data.map(r => fmtPeriodo(r.periodo));
+  const last = C_data[C_data.length - 1];
+  const prev12 = C_data[C_data.length - 13];
+
+  // KPIs — USD/ha only, no index reference
+  const kpis = [
+    {k:'trigo_usd',  label:'Trigo',     cls:'trigo'},
+    {k:'maiz_usd',   label:'Maíz',      cls:'maiz'},
+    {k:'soja1_usd',  label:'Soja 1ra',  cls:'soja'},
+    {k:'soja2_usd',  label:'Soja 2da',  cls:'soja2'},
+  ];
+  document.getElementById('kpi-costos').innerHTML = kpis.map(c => {
+    const curr = last[c.k];
+    const prev = prev12?.[c.k];
+    const yoy = curr && prev ? ((curr-prev)/Math.abs(prev)*100) : null;
+    const cls = yoy==null?'neutral':yoy>=0?'up':'down';
+    const arrow = yoy==null?'':yoy>=0?'▲':'▼';
+    return `<div class="kpi-card ${c.cls}">
+      <div class="kpi-label">${c.label} · USD/ha</div>
+      <div class="kpi-value">${fmtUSD(curr)}</div>
+      <div class="kpi-change ${cls}">${arrow} ${fmtPct(yoy)} a/a</div>
+      <div class="kpi-sub">${fmtPeriodo(last.periodo)}</div>
+    </div>`;
+  }).join('');
+
+  // Line chart — USD/ha all crops
+  makeChart('chart-costos-abs', 'line', labels, [
+    lineDataset(C_data.map(r=>r.trigo_usd),  'Trigo',    C.trigo),
+    lineDataset(C_data.map(r=>r.maiz_usd),   'Maíz',     C.maiz),
+    lineDataset(C_data.map(r=>r.soja1_usd),  'Soja 1ra', C.soja),
+    lineDataset(C_data.map(r=>r.soja2_usd),  'Soja 2da', '#7c4da0'),
+  ], {
+    plugins: { legend: {
+      display: true,
+      labels: { color: '#5a5340', font: { family: "'IBM Plex Mono', monospace", size: 10 }, boxWidth: 10 }
+    }, tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label}: USD ${ctx.raw?.toFixed(0)}/ha` }}},
+    scales: { y: { ticks: { callback: v => 'USD '+v.toFixed(0) } } }
+  });
+
+  // YoY bar — USD/ha all crops
+  function barDs2(data, label, color) {
+    return { label, data, backgroundColor: data.map(v=>v==null?'transparent':color+'cc'), borderColor: color, borderWidth:1, borderRadius:2, spanGaps:true };
+  }
+  const yoyT  = calcYoY(C_data, 'trigo_usd').map(r=>r.val);
+  const yoyM  = calcYoY(C_data, 'maiz_usd').map(r=>r.val);
+  const yoyS1 = calcYoY(C_data, 'soja1_usd').map(r=>r.val);
+  const yoyS2 = calcYoY(C_data, 'soja2_usd').map(r=>r.val);
+  makeChart('chart-costos-yoy-abs', 'bar', labels, [
+    barDs2(yoyT,  'Trigo',    C.trigo),
+    barDs2(yoyM,  'Maíz',     C.maiz),
+    barDs2(yoyS1, 'Soja 1ra', C.soja),
+    barDs2(yoyS2, 'Soja 2da', '#7c4da0'),
+  ], {
+    plugins: { legend: { display: true, labels: { color: '#5a5340', font: { family: "'IBM Plex Mono', monospace", size: 10 }, boxWidth: 10 }},
+      tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label}: ${fmtPct(ctx.raw)}` }}},
+    scales: { y: { ticks: { callback: v => fmtPct(v) } } }
+  });
+}
+
+// ════════════════════════════════════════════════════════
+// SECTION: RINDES
+// ════════════════════════════════════════════════════════
+function buildRindes() {
+  const R = DATA.rindes;
+  const labels = R.map(r => fmtPeriodo(r.periodo));
+  const last = R[R.length - 1];
+  const prev12 = R[R.length - 13];
+
+  const kpis = [
+    {k:'trigo', label:'Trigo', cls:'trigo'},
+    {k:'maiz', label:'Maíz', cls:'maiz'},
+    {k:'soja', label:'Soja', cls:'soja'},
+  ];
+  document.getElementById('kpi-rindes').innerHTML = kpis.map(c => {
+    const curr = last[c.k];
+    const prev = prev12?.[c.k];
+    const yoy = curr && prev ? ((curr-prev)/Math.abs(prev)*100) : null;
+    const cls = yoy==null?'neutral':yoy>=0?'up':'down';
+    const arrow = yoy==null?'':yoy>=0?'▲':'▼';
+    return `<div class="kpi-card ${c.cls}">
+      <div class="kpi-label">${c.label} · Rinde Indif.</div>
+      <div class="kpi-value">${fmtNum(curr,2)} tn/ha</div>
+      <div class="kpi-change ${cls}">${arrow} ${fmtPct(yoy)} a/a</div>
+      <div class="kpi-sub">Min. para cubrir costos</div>
+    </div>`;
+  }).join('');
+
+  makeChart('chart-rindes-nivel', 'line', labels, [
+    lineDataset(R.map(r=>r.trigo), 'Trigo', C.trigo, false),
+    lineDataset(R.map(r=>r.maiz), 'Maíz', C.maiz, false),
+    lineDataset(R.map(r=>r.soja), 'Soja', C.soja, false),
+  ], {
+    plugins: { tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label}: ${ctx.raw?.toFixed(2)} tn/ha` }}},
+    scales: { y: { ticks: { callback: v => v.toFixed(2)+' tn/ha' } } }
+  });
+
+  document.getElementById('legend-rindes').innerHTML = [
+    {l:'Trigo', c:C.trigo}, {l:'Maíz', c:C.maiz}, {l:'Soja', c:C.soja}
+  ].map(x => `<div class="legend-item"><div class="legend-dot" style="background:${x.c}"></div>${x.l}</div>`).join('');
+
+  const yoyT = calcYoY(R,'trigo').map(r=>r.val);
+  const yoyM = calcYoY(R,'maiz').map(r=>r.val);
+  const yoyS = calcYoY(R,'soja').map(r=>r.val);
+  function barDs3(data, label, color) {
+    return { label, data, backgroundColor: data.map(v=>v==null?'transparent':color+'cc'), borderColor: color, borderWidth:1, borderRadius:2, spanGaps:true };
+  }
+  makeChart('chart-rindes-yoy', 'bar', labels, [
+    barDs3(yoyT, 'Trigo', C.trigo),
+    barDs3(yoyM, 'Maíz', C.maiz),
+    barDs3(yoyS, 'Soja', C.soja),
+  ], {
+    plugins: { legend: { display: true, labels: { color: '#5a5340', font: { family: "'IBM Plex Mono', monospace", size: 10 }, boxWidth: 10 }},
+      tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label}: ${fmtPct(ctx.raw)}` }}},
+    scales: { y: { ticks: { callback: v => fmtPct(v) } } }
+  });
+}
+
+// ════════════════════════════════════════════════════════
+// SECTION: RELACION IP
+// ════════════════════════════════════════════════════════
+function buildRIP() {
+  const RP = DATA.rip.filter(r => r.trigo_gasoil != null);
+  const labels = RP.map(r => fmtPeriodo(r.periodo));
+  const last = RP[RP.length - 1];
+  const prev12 = RP.length >= 13 ? RP[RP.length - 13] : null;
+
+  const kpis = [
+    {k:'trigo_gasoil', label:'Trigo / Gasoil', cls:'trigo'},
+    {k:'trigo_urea', label:'Trigo / Urea', cls:'trigo'},
+    {k:'maiz_gasoil', label:'Maíz / Gasoil', cls:'maiz'},
+    {k:'soja_gasoil', label:'Soja / Gasoil', cls:'soja'},
+  ];
+  document.getElementById('kpi-rip').innerHTML = kpis.map(c => {
+    const curr = last[c.k];
+    const prev = prev12?.[c.k];
+    const yoy = curr && prev ? ((curr-prev)/Math.abs(prev)*100) : null;
+    const cls = yoy==null?'neutral':yoy>=0?'up':'down';
+    const arrow = yoy==null?'':yoy>=0?'▲':'▼';
+    return `<div class="kpi-card ${c.cls}">
+      <div class="kpi-label">${c.label}</div>
+      <div class="kpi-value">${fmtNum(curr,2)}</div>
+      <div class="kpi-change ${cls}">${arrow} ${fmtPct(yoy)} a/a</div>
+      <div class="kpi-sub">Relación de precios</div>
+    </div>`;
+  }).join('');
+
+  makeChart('chart-rip-nivel', 'line', labels, [
+    lineDataset(RP.map(r=>r.trigo_gasoil), 'Trigo/Gasoil', C.trigo),
+    lineDataset(RP.map(r=>r.trigo_urea), 'Trigo/Urea', '#7c4da0'),
+    lineDataset(RP.map(r=>r.maiz_gasoil), 'Maíz/Gasoil', C.maiz),
+    lineDataset(RP.map(r=>r.soja_gasoil), 'Soja/Gasoil', C.soja),
+  ], {
+    plugins: { legend: { display: true, labels: { color: '#5a5340', font: { family: "'IBM Plex Mono', monospace", size: 10 }, boxWidth: 10 }},
+      tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label}: ${ctx.raw?.toFixed(2)}` }}},
+    scales: { y: { ticks: { callback: v => v.toFixed(1) } } }
+  });
+
+  document.getElementById('legend-rip').innerHTML = [
+    {l:'Trigo/Gasoil', c:C.trigo}, {l:'Trigo/Urea', c:'#7c4da0'},
+    {l:'Maíz/Gasoil', c:C.maiz}, {l:'Soja/Gasoil', c:C.soja}
+  ].map(x => `<div class="legend-item"><div class="legend-dot" style="background:${x.c}"></div>${x.l}</div>`).join('');
+
+  const yoyTG = calcYoY(RP,'trigo_gasoil').map(r=>r.val);
+  const yoyMG = calcYoY(RP,'maiz_gasoil').map(r=>r.val);
+  const yoySG = calcYoY(RP,'soja_gasoil').map(r=>r.val);
+  function barDs4(data, label, color) {
+    return { label, data, backgroundColor: data.map(v=>v==null?'transparent':color+'cc'), borderColor: color, borderWidth:1, borderRadius:2, spanGaps:true };
+  }
+  makeChart('chart-rip-yoy', 'bar', labels, [
+    barDs4(yoyTG, 'Trigo/Gasoil', C.trigo),
+    barDs4(yoyMG, 'Maíz/Gasoil', C.maiz),
+    barDs4(yoySG, 'Soja/Gasoil', C.soja),
+  ], {
+    plugins: { legend: { display: true, labels: { color: '#5a5340', font: { family: "'IBM Plex Mono', monospace", size: 10 }, boxWidth: 10 }},
+      tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label}: ${fmtPct(ctx.raw)}` }}},
+    scales: { y: { ticks: { callback: v => fmtPct(v) } } }
+  });
+}
+
+// ════════════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  buildResumen();
+  buildPizarra();
+  buildCostos();
+  buildRindes();
+  buildRIP();
+});
+</script>
+</body>
+</html>
